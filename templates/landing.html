@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Studio - The Prompt Engineering Workbench</title>
+<meta name="description" content="Create, test, optimize, compare, and evaluate AI prompts across OpenAI, Claude, and Gemini in one workbench.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%237B6EF6%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%230A0B10%22 font-family=%22monospace%22>&gt;</text></svg>">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="landing-nav">
+  <div class="brand"><span class="mark">&gt;_</span>Prompt Studio</div>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#anatomy">How it works</a>
+    <a href="#models">Models</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="theme-toggle-btn" id="landing-theme-toggle" aria-label="Toggle theme" title="Toggle dark / light mode">
+      <svg id="landing-theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <a href="/app" class="btn primary sm">Open Studio -></a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div>
+    <span class="eyebrow">Prompt engineering, professionalized</span>
+    <h1>Craft prompts like <span class="grad">production code.</span></h1>
+    <p class="lede">
+      AI Prompt Studio is a self-hosted workbench for generating, optimizing, testing, and
+      comparing prompts across OpenAI, Claude, and Gemini - with version history, scoring,
+      and a searchable library built in.
+    </p>
+    <div class="cta-row">
+      <a href="/app" class="btn primary">Open the Workbench</a>
+      <a href="#anatomy" class="btn ghost">See how it works</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><b>3</b><span>AI providers</span></div>
+      <div class="stat"><b>20+</b><span>starter templates</span></div>
+      <div class="stat"><b>5</b><span>quality dimensions scored</span></div>
+    </div>
+  </div>
+
+  <div class="console">
+    <div class="console-bar">
+      <span class="dot" style="background:#FF6B6B;"></span>
+      <span class="dot" style="background:#F5A623;"></span>
+      <span class="dot" style="background:#4FD1C5;"></span>
+      <span class="console-title">system_prompt.md</span>
+    </div>
+    <div class="console-body" id="console-body"></div>
+  </div>
+</section>
+
+<div class="model-strip" id="models">
+  <div class="item"><span class="dot" style="background:#10A37F;"></span>OpenAI GPT</div>
+  <div class="item"><span class="dot" style="background:#D97757;"></span>Anthropic Claude</div>
+  <div class="item"><span class="dot" style="background:#4285F4;"></span>Google Gemini</div>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features">
+  <div class="section-head" data-reveal>
+    <span class="eyebrow">The workbench</span>
+    <h2>Everything a prompt goes through, in one place</h2>
+    <p>From first draft to production-ready - generate, refine, evaluate, and ship prompts without juggling five tabs and a spreadsheet.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+      <h4>AI Prompt Generator</h4>
+      <p>Turn a goal, audience, and expected output into a structured system, agent, RAG, or function-calling prompt.</p>
+    </div>
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+      <h4>Optimizer</h4>
+      <p>Detect missing structure - role, output format, constraints, guardrails - and rewrite for clarity and reliability.</p>
+    </div>
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M21 3l-9 9M21 3v6M21 3h-6"/></svg></div>
+      <h4>Live Tester</h4>
+      <p>Run any prompt against OpenAI, Claude, or Gemini and see the response, latency, tokens, and cost estimate.</p>
+    </div>
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18"/><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="16" y="3" width="5" height="18" rx="1"/></svg></div>
+      <h4>Multi-Model Comparison</h4>
+      <p>Fire the same prompt at every provider at once and rank outputs by quality, speed, and cost side by side.</p>
+    </div>
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <h4>Quality Evaluator</h4>
+      <p>Score any prompt on clarity, completeness, specificity, context quality, and reliability - instantly.</p>
+    </div>
+    <div class="feature-card" data-reveal>
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <h4>Versioned Library</h4>
+      <p>Every save creates a version. Search, tag, favorite, duplicate, and export to Markdown, TXT, JSON, or PDF.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANATOMY (signature element) ================= -->
+<section class="section" id="anatomy">
+  <div class="section-head" data-reveal>
+    <span class="eyebrow">How it works</span>
+    <h2>Every generated prompt follows the same anatomy</h2>
+    <p>The Generator and Optimizer both build toward this structure - the same pattern engineers use by hand, applied consistently, every time.</p>
+  </div>
+  <div class="anatomy">
+    <div class="anatomy-visual" data-reveal>
+      <div class="row"><span class="tag" style="background:var(--accent-soft);color:var(--accent);">ROLE</span><span>You are a senior support specialist...</span></div>
+      <div class="row"><span class="tag" style="background:var(--accent-2-soft);color:var(--accent-2);">CONTEXT</span><span>## Context - audience, background...</span></div>
+      <div class="row"><span class="tag" style="background:var(--accent-soft);color:var(--accent);">TASK</span><span>Resolve the customer's issue in one reply.</span></div>
+      <div class="row"><span class="tag" style="background:var(--warning-soft);color:var(--warning);">CONSTRAINTS</span><span>## Constraints - do not, never, only...</span></div>
+      <div class="row"><span class="tag" style="background:var(--accent-2-soft);color:var(--accent-2);">OUTPUT</span><span>## Output Requirements - format, length...</span></div>
+      <div class="row"><span class="tag" style="background:var(--danger-soft);color:var(--danger);">RELIABILITY</span><span>Do not fabricate. Flag uncertainty.</span></div>
+    </div>
+    <div class="anatomy-list" data-reveal>
+      <div class="item"><span class="num">Role</span><div><h5>Assign a role</h5><p>Anchors tone, expertise level, and perspective before any instructions are given.</p></div></div>
+      <div class="item"><span class="num">Context</span><div><h5>Supply context</h5><p>Background and audience so the model reasons about the real situation, not a guess.</p></div></div>
+      <div class="item"><span class="num">Task</span><div><h5>State the task</h5><p>One unambiguous instruction - what to produce, not a wish list.</p></div></div>
+      <div class="item"><span class="num">Constraints</span><div><h5>Set constraints</h5><p>Explicit boundaries cut down on rambling, scope creep, and unwanted filler.</p></div></div>
+      <div class="item"><span class="num">Output</span><div><h5>Define output format</h5><p>Structure the model has to hit - headings, JSON schema, word count, tone.</p></div></div>
+      <div class="item"><span class="num">Reliability</span><div><h5>Add guardrails</h5><p>Instruct the model to flag uncertainty instead of fabricating an answer.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<div class="cta-band">
+  <div class="cta-inner" data-reveal>
+    <div>
+      <h3>Your prompts deserve version control.</h3>
+      <p>Open the workbench and turn your next prompt into a structured, tested, production-ready asset.</p>
+    </div>
+    <a href="/app" class="btn primary">Open the Workbench -></a>
+  </div>
+</div>
+
+<footer class="landing-footer">
+  <span>AI Prompt Studio - MIT Licensed (Was made by Oleh Datsyk)</span>
+  <span>Built with FastAPI . SQLite . Vanilla JS</span>
+</footer>
+
+<script src="/static/js/landing.js"></script>
+</body>
+</html>

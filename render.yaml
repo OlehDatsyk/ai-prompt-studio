@@ -1,0 +1,40 @@
+# Render Blueprint for AI Prompt Studio
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy via: Render Dashboard -> New -> Blueprint -> point at this repo.
+# After the service is created, set the AI provider keys as secret
+# environment variables in the Render dashboard (do not commit real keys).
+
+services:
+  - type: web
+    name: ai-prompt-studio
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: DATABASE_URL
+        value: sqlite:///./data/prompt_studio.db
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENAI_DEFAULT_MODEL
+        value: gpt-4o-mini
+      - key: ANTHROPIC_DEFAULT_MODEL
+        value: claude-sonnet-4-5-20250929
+      - key: GEMINI_DEFAULT_MODEL
+        value: gemini-1.5-flash
+    disk:
+      name: prompt-studio-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
