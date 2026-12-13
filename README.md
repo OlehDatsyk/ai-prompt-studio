@@ -1,5 +1,9 @@
 # AI Prompt Studio
 
+> **Live demo:** [ai-prompt-studio-mlwu.onrender.com](https://ai-prompt-studio-mlwu.onrender.com) · **Repository:** [OlehDatsyk/ai-prompt-studio](https://github.com/OlehDatsyk/ai-prompt-studio)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+
 **A production-ready AI Prompt Engineering workbench** - create, generate, optimize, test, compare, evaluate, and version prompts across OpenAI, Anthropic Claude, and Google Gemini, in one self-hosted FastAPI application.
 
 ![Python](https://img.shields.io/badge/python-3.13-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688) ![License](https://img.shields.io/badge/license-MIT-green)
