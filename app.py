@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
@@ -178,18 +179,28 @@ def get_prompt_versions(prompt_id: str, db: Session = Depends(get_db)):
 
 @app.post("/api/prompts/import", response_model=schemas.PromptOut)
 def import_prompt(payload: dict, db: Session = Depends(get_db)):
-    title = payload.get("title") or "Imported Prompt"
+    # The file comes from anywhere (an export, another tool, a hand edit), so
+    # it goes through the same schema as a prompt created in the app. Without
+    # that, a value of the wrong type was saved and then broke every listing.
+    tags = payload.get("tags") or []
+    if isinstance(tags, str):  # "email, sales"
+        tags = [tag.strip() for tag in tags.split(",") if tag.strip()]
     data = {
-        "title": title,
-        "category": payload.get("category", "General"),
-        "tags": payload.get("tags", []),
-        "system_prompt": payload.get("system_prompt", ""),
-        "user_prompt": payload.get("user_prompt", ""),
-        "notes": payload.get("notes", ""),
-        "target_model": payload.get("target_model", ""),
+        "title": payload.get("title") or "Imported Prompt",
+        "category": payload.get("category") or "General",
+        "tags": tags,
+        "system_prompt": payload.get("system_prompt") or "",
+        "user_prompt": payload.get("user_prompt") or "",
+        "notes": payload.get("notes") or "",
+        "target_model": payload.get("target_model") or "",
         "favorite": False,
     }
-    prompt = prompt_library.create_prompt(db, data)
+    try:
+        prompt_in = schemas.PromptCreate.model_validate(data)
+    except ValidationError as exc:
+        problems = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
+        raise HTTPException(status_code=422, detail=f"Not a valid prompt file - {problems}")
+    prompt = prompt_library.create_prompt(db, prompt_in.model_dump())
     return prompt_library.prompt_to_dict(prompt)
 
 
