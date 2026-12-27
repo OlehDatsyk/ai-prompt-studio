@@ -77,12 +77,12 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 @app.get("/")
 def landing_page(request: Request):
-    return templates.TemplateResponse("landing.html", {"request": request})
+    return templates.TemplateResponse(request, "landing.html")
 
 
 @app.get("/app")
 def app_shell(request: Request):
-    return templates.TemplateResponse("app.html", {"request": request})
+    return templates.TemplateResponse(request, "app.html")
 
 
 @app.get("/health")
