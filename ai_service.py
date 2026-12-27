@@ -19,7 +19,7 @@ from config import settings
 PRICING = {
     "openai": {"input": 0.00015, "output": 0.0006},       # gpt-4o-mini class
     "anthropic": {"input": 0.004, "output": 0.020},        # claude-opus-5-6 ($4 / $20 per 1M)
-    "gemini": {"input": 0.000075, "output": 0.0003},       # gemini-1.5-flash class
+    "gemini": {"input": 0.0015, "output": 0.0075},         # gemini-3.8-flash ($1.50 / $7.50 per 1M)
 }
 
 
@@ -157,6 +157,11 @@ def call_anthropic(system_prompt: str, user_prompt: str, model: str | None = Non
         return AIResult(provider="anthropic", model=model, latency_ms=latency_ms, error=str(exc))
 
 
+# Gemini's thinking models spend part of max_output_tokens on thinking, so
+# never send less than this (the studio's limits are sized for the answer).
+GEMINI_MIN_MAX_TOKENS = 16000
+
+
 def call_gemini(system_prompt: str, user_prompt: str, model: str | None = None,
                  temperature: float = 0.7, max_tokens: int = 1024) -> AIResult:
     model = model or settings.GEMINI_DEFAULT_MODEL
@@ -165,26 +170,30 @@ def call_gemini(system_prompt: str, user_prompt: str, model: str | None = None,
 
     start = time.perf_counter()
     try:
-        import google.generativeai as genai
-        genai.configure(api_key=settings.GOOGLE_API_KEY)
+        from google import genai
+        from google.genai import types
 
-        gen_model = genai.GenerativeModel(
-            model_name=model,
-            system_instruction=system_prompt or None,
-        )
-        response = gen_model.generate_content(
-            user_prompt,
-            generation_config=genai.types.GenerationConfig(
+        client = genai.Client(api_key=settings.GOOGLE_API_KEY)
+        response = client.models.generate_content(
+            model=model,
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt or None,
                 temperature=temperature,
-                max_output_tokens=max_tokens,
+                max_output_tokens=max(max_tokens, GEMINI_MIN_MAX_TOKENS),
             ),
         )
         latency_ms = int((time.perf_counter() - start) * 1000)
 
         output_text = response.text or ""
-        usage = getattr(response, "usage_metadata", None)
-        tokens_in = getattr(usage, "prompt_token_count", 0) if usage else 0
-        tokens_out = getattr(usage, "candidates_token_count", 0) if usage else 0
+        if not output_text.strip():
+            finish = response.candidates[0].finish_reason if response.candidates else None
+            return AIResult(provider="gemini", model=model, latency_ms=latency_ms,
+                            error=f"Gemini returned an empty response (finish reason: {finish}).")
+        usage = response.usage_metadata
+        tokens_in = (usage.prompt_token_count or 0) if usage else 0
+        # Thinking tokens are billed as output.
+        tokens_out = ((usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)) if usage else 0
 
         return AIResult(
             provider="gemini",
