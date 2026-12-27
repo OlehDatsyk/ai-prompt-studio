@@ -18,7 +18,7 @@ from config import settings
 # to match a provider's live pricing page.
 PRICING = {
     "openai": {"input": 0.00015, "output": 0.0006},       # gpt-4o-mini class
-    "anthropic": {"input": 0.003, "output": 0.015},        # claude-sonnet class
+    "anthropic": {"input": 0.004, "output": 0.020},        # claude-opus-5-6 ($4 / $20 per 1M)
     "gemini": {"input": 0.000075, "output": 0.0003},       # gemini-1.5-flash class
 }
 
@@ -99,6 +99,12 @@ def call_openai(system_prompt: str, user_prompt: str, model: str | None = None,
         return AIResult(provider="openai", model=model, latency_ms=latency_ms, error=str(exc))
 
 
+# Current Claude models think before they answer, and the thinking counts
+# toward max_tokens even though it is not returned. The studio's limits are
+# sized for the visible answer, so never send less than this.
+ANTHROPIC_MIN_MAX_TOKENS = 16000
+
+
 def call_anthropic(system_prompt: str, user_prompt: str, model: str | None = None,
                     temperature: float = 0.7, max_tokens: int = 1024) -> AIResult:
     model = model or settings.ANTHROPIC_DEFAULT_MODEL
@@ -108,20 +114,32 @@ def call_anthropic(system_prompt: str, user_prompt: str, model: str | None = Non
     start = time.perf_counter()
     try:
         import anthropic
-        client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+        # Thinking makes long answers slower than the SDK's default timeout suits.
+        client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=120.0)
 
-        response = client.messages.create(
+        # Current Claude models reject sampling parameters, so `temperature`
+        # is not sent. "default" fallbacks let the API re-run a request that a
+        # safety classifier declines on the model Anthropic recommends for it.
+        response = client.beta.messages.create(
             model=model,
             system=system_prompt or "",
             messages=[{"role": "user", "content": user_prompt}],
-            max_tokens=max_tokens,
-            temperature=temperature,
+            max_tokens=max(max_tokens, ANTHROPIC_MIN_MAX_TOKENS),
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
         )
         latency_ms = int((time.perf_counter() - start) * 1000)
 
+        if response.stop_reason == "refusal":
+            return AIResult(provider="anthropic", model=model, latency_ms=latency_ms,
+                            error="Claude declined the request.")
+        # Only text blocks hold the answer; a reply can also carry thinking blocks.
         output_text = "".join(
             block.text for block in response.content if getattr(block, "type", "") == "text"
         )
+        if not output_text.strip():
+            return AIResult(provider="anthropic", model=model, latency_ms=latency_ms,
+                            error=f"Claude returned an empty response (stop reason: {response.stop_reason}).")
         tokens_in = response.usage.input_tokens if response.usage else 0
         tokens_out = response.usage.output_tokens if response.usage else 0
 
