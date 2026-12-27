@@ -8,6 +8,7 @@ vanilla-JS frontend in static/js/.
 import json
 import logging
 from datetime import datetime
+from urllib.parse import quote
 
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -192,28 +193,44 @@ def import_prompt(payload: dict, db: Session = Depends(get_db)):
     return prompt_library.prompt_to_dict(prompt)
 
 
+def _attachment(title: str, extension: str) -> str:
+    """Content-Disposition for a download named after the prompt.
+
+    Header values are sent as latin-1, so a title such as "Café" or
+    "Промпт" can't go into filename="..." as is. Browsers use the UTF-8
+    filename* (RFC 6266 / RFC 5987); filename="..." is an ASCII fallback.
+    """
+    name = "".join(c if c.isalnum() or c in "-_ " else "_" for c in title).strip()
+    if not any(c.isalnum() for c in name):
+        name = "prompt"
+    fallback = "".join(c if c.isascii() else "_" for c in name)
+    if not any(c.isalnum() for c in fallback):
+        fallback = "prompt"
+    return (f'attachment; filename="{fallback}.{extension}"; '
+            f"filename*=UTF-8''{quote(f'{name}.{extension}', safe='')}")
+
+
 @app.get("/api/prompts/{prompt_id}/export")
 def export_prompt(prompt_id: str, format: str = Query("md", pattern="^(md|txt|json|pdf)$"),
                    db: Session = Depends(get_db)):
     prompt = _get_prompt_or_404(db, prompt_id)
-    safe_name = "".join(c if c.isalnum() or c in "-_ " else "_" for c in prompt.title).strip() or "prompt"
 
     if format == "md":
         content = prompt_library.export_markdown(prompt)
         return Response(content=content, media_type="text/markdown",
-                         headers={"Content-Disposition": f'attachment; filename="{safe_name}.md"'})
+                         headers={"Content-Disposition": _attachment(prompt.title, "md")})
     if format == "txt":
         content = prompt_library.export_txt(prompt)
         return Response(content=content, media_type="text/plain",
-                         headers={"Content-Disposition": f'attachment; filename="{safe_name}.txt"'})
+                         headers={"Content-Disposition": _attachment(prompt.title, "txt")})
     if format == "json":
         content = json.dumps(prompt_library.export_json(prompt), indent=2, default=str)
         return Response(content=content, media_type="application/json",
-                         headers={"Content-Disposition": f'attachment; filename="{safe_name}.json"'})
+                         headers={"Content-Disposition": _attachment(prompt.title, "json")})
     if format == "pdf":
         content = prompt_library.export_pdf(prompt)
         return Response(content=content, media_type="application/pdf",
-                         headers={"Content-Disposition": f'attachment; filename="{safe_name}.pdf"'})
+                         headers={"Content-Disposition": _attachment(prompt.title, "pdf")})
     raise HTTPException(status_code=400, detail="Unsupported export format.")
 
 
