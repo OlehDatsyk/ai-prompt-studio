@@ -9,7 +9,7 @@ All network/SDK errors are caught and returned as {"error": "..."} so a
 missing API key or a transient failure never crashes a request.
 """
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from config import settings
 
