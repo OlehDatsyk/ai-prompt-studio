@@ -31,7 +31,7 @@ services:
       - key: OPENAI_DEFAULT_MODEL
         value: gpt-4o-mini
       - key: ANTHROPIC_DEFAULT_MODEL
-        value: claude-sonnet-4-5-20250929
+        value: claude-opus-5-6
       - key: GEMINI_DEFAULT_MODEL
         value: gemini-1.5-flash
     disk:
